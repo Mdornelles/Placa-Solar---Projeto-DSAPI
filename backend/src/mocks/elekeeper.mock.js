@@ -1,7 +1,7 @@
 export const statisticsMock = {
-    conn0k: true,
+    connOk: true,
     errCode: 0,
-    data : {
+    data: {
         dataTime: "2026-11-28",
         energyDataList: [
             {
@@ -14,13 +14,13 @@ export const statisticsMock = {
 }
 
 export const chartMock = {
-    conn0k: true,
+    connOk: true,
     errCode: 0,
     data: {
-        xAxis:{
+        xAxis: {
             coordinateList: [
-                "1", "2", "3", "4", "5", "6", "7",
-                "8", "9", "10", "11", "12"
+                "1", "2", "3", "4", "5", "6",
+                "7", "8", "9", "10", "11", "12"
             ]
         },
         yAxis: [
@@ -37,5 +37,4 @@ export const chartMock = {
             }
         ]
     }
-
 }
