@@ -469,19 +469,9 @@
             buttonIcon.className = 'fa-solid fa-spinner fa-spin';
 
             setTimeout(() => {
-
-                mostrarMensagem(
-                    'Campos validados. A autenticação real ainda não está disponível.',
-                    'info'
-                );
-
-                loginButton.disabled = false;
-
-                buttonText.textContent = 'Entrar no painel';
-
-                buttonIcon.className = 'fa-solid fa-arrow-right';
-
-            }, 700);
+                window.location.href = './index.html';
+            },
+                700);
 
         });
 

@@ -1,5 +1,5 @@
 export function normalizeStatistics(response) {
-    
+
     // checagem de erro
     if (!response.connOk || response.errCode !== 0) {
         throw new Error('Erro ao consultar geração energética')
@@ -9,7 +9,7 @@ export function normalizeStatistics(response) {
     const energy = response.data.energyDataList.find(
         item => item.dataType === 'PV_ENERGY'
     )
-    
+
 
     if (!energy) {
         throw new Error('Dados energéticos não encontrados')
