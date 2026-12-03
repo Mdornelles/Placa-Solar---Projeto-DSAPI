@@ -113,7 +113,7 @@
                 <span id="message-text"></span>
             </div>
             <!-- FORMULÁRIO -->
-            <form id="register-form" action="/auth/cadastro" method="POST">
+            <form id="register-form" action="http://localhost:8000/cadastro.php" method="POST">
                 <!-- NOME -->
                 <div class="form-group">
                     <label for="nome">
@@ -122,7 +122,7 @@
                     <div class="input-wrapper">
                         <i class="fa-solid fa-user input-icon"></i>
                         <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo"
-                            autocomplete="name" required>
+autocomplete="name" required>
                     </div>
                 </div>
                 <!-- E-MAIL -->
@@ -133,7 +133,7 @@
                     <div class="input-wrapper">
                         <i class="fa-solid fa-envelope input-icon"></i>
                         <input type="email" id="email" name="email" placeholder="seu@email.com" autocomplete="email"
-                            required>
+required>
                     </div>
                 </div>
                 <!-- SENHA -->
@@ -144,9 +144,9 @@
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
                         <input type="password" id="senha" name="senha" placeholder="Crie uma senha"
-                            autocomplete="new-password" minlength="6" required>
+autocomplete="new-password" minlength="6" required>
                         <button type="button" class="password-toggle" data-target="senha" aria-label="Mostrar senha"
-                            aria-pressed="false">
+aria-pressed="false">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     </div>
@@ -168,9 +168,9 @@
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
                         <input type="password" id="confirmar_senha" name="confirmar_senha"
-                            placeholder="Digite a senha novamente" autocomplete="new-password" required>
+placeholder="Digite a senha novamente" autocomplete="new-password" required>
                         <button type="button" class="password-toggle" data-target="confirmar_senha"
-                            aria-label="Mostrar senha" aria-pressed="false">
+aria-label="Mostrar senha" aria-pressed="false">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     </div>
@@ -197,7 +197,7 @@
             </a>
             <div class="demo-notice">
                 <i class="fa-solid fa-circle-info"></i>
-                Ambiente de demonstração
+                Ambiente de desenvolvimento local
             </div>
         </section>
     </main>
@@ -214,7 +214,7 @@
     <script>
         /* =====================================
            MODO CLARO E ESCURO
-        \===================================== */
+        ===================================== */
         const themeToggle =
             document.getElementById('theme-toggle');
         const themeIcon =
@@ -259,12 +259,12 @@
         window.addEventListener('pageshow', recuperarTema);
         /* =====================================
            MOSTRAR E OCULTAR SENHAS
-        \===================================== */
+        ===================================== */
         document.querySelectorAll('.password-toggle')
             .forEach(botao => {
-                botao.addEventListener('click', () => {
+botao.addEventListener('click', () => {
                     const campo = document.getElementById(
-                        botao.dataset.target
+botao.dataset.target
                     );
                     const icone = botao.querySelector('i');
                     const mostrar = campo.type === 'password';
@@ -274,21 +274,21 @@
                     icone.className = mostrar
                         ? 'fa-solid fa-eye-slash'
                         : 'fa-solid fa-eye';
-                    botao.setAttribute(
+botao.setAttribute(
                         'aria-label',
                         mostrar
                             ? 'Ocultar senha'
                             : 'Mostrar senha'
                     );
-                    botao.setAttribute(
+botao.setAttribute(
                         'aria-pressed',
-                        String(mostrar)
+String(mostrar)
                     );
                 });
             });
         /* =====================================
            FORÇA DA SENHA
-        \===================================== */
+        ===================================== */
         const senha = document.getElementById('senha');
         const confirmarSenha =
             document.getElementById('confirmar_senha');
@@ -342,7 +342,7 @@
         }
         /* =====================================
            CONFIRMAÇÃO DA SENHA
-        \===================================== */
+        ===================================== */
         const matchMessage =
             document.getElementById('match-message');
         function verificarSenhas() {
@@ -386,7 +386,7 @@
         );
         /* =====================================
            MENSAGENS DO FORMULÁRIO
-        \===================================== */
+        ===================================== */
         const message =
             document.getElementById('message');
         const messageText =
@@ -401,57 +401,54 @@
                 : 'fa-solid fa-circle-info';
             message.hidden = false;
         }
-        /* =====================================
-           CADASTRO DEMONSTRATIVO
-           Sem integração com o back-end
-        \===================================== */
-        const form =
-            document.getElementById('register-form');
-        const registerButton =
-            document.getElementById('register-button');
-        const buttonText =
-            document.getElementById('button-text');
-        const buttonIcon =
-            document.getElementById('button-icon');
-        form.addEventListener('submit', evento => {
+        /* CADASTRO INTEGRADO COM PHP E MYSQL */
+        const form = document.getElementById('register-form');
+        const registerButton = document.getElementById('register-button');
+        const buttonText = document.getElementById('button-text');
+        const buttonIcon = document.getElementById('button-icon');
+
+        form.addEventListener('submit', async evento => {
             evento.preventDefault();
             message.hidden = true;
-            const nome =
-                document.getElementById('nome').value.trim();
-            if (!nome) {
-                mostrarMensagem(
-                    'Informe seu nome.',
-                    'error'
-                );
-                return;
-            }
-            if (senha.value.length < 6) {
-                mostrarMensagem(
-                    'A senha precisa ter pelo menos 6 caracteres.',
-                    'error'
-                );
-                return;
-            }
             if (!verificarSenhas()) {
-                mostrarMensagem(
-                    'As senhas não coincidem.',
-                    'error'
-                );
+                mostrarMensagem('As senhas não coincidem.', 'error');
                 return;
             }
             registerButton.disabled = true;
-            buttonText.textContent = 'Validando dados...';
-            buttonIcon.className =
-                'fa-solid fa-spinner fa-spin';
-            setTimeout(() => {
-                window.location.href = './index.html';
-            }, 700);
+            buttonText.textContent = 'Criando conta...';
+            buttonIcon.className = 'fa-solid fa-spinner fa-spin';
+            let cadastrado = false;
+            try {
+                const resposta = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form)
+                });
+                const dados = await resposta.json();
+                if (resposta.ok && dados.sucesso) {
+                    cadastrado = true;
+                    mostrarMensagem(dados.mensagem, 'success');
+                    setTimeout(() => {
+                        window.location.href = './login.html';
+                    }, 1500);
+                } else {
+                    mostrarMensagem(dados.mensagem || 'Não foi possível criar a conta.', 'error');
+                }
+            } catch (erro) {
+                mostrarMensagem('Não foi possível conectar ao servidor.', 'error');
+            } finally {
+                if (!cadastrado) {
+                    registerButton.disabled = false;
+                    buttonText.textContent = 'Criar minha conta';
+                    buttonIcon.className = 'fa-solid fa-arrow-right';
+                }
+            }
         });
+
         /* =====================================
            ANO AUTOMÁTICO
-        \===================================== */
+        ===================================== */
         document.getElementById('year').textContent =
-            new Date().getFullYear();
+new Date().getFullYear();
     </script>
 </body>
 
