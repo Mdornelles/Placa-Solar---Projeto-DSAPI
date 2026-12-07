@@ -4,3 +4,7 @@ node_modules/
 
 
 
+
+/auth/config/database.local.php
+
+.vscode/

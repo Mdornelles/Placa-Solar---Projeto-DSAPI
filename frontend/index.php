@@ -1,6 +1,25 @@
+<?php
+ini_set('session.use_strict_mode', '1');
+session_name('ELEKEEPER_SESSION');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'secure' => false, 'samesite' => 'Lax']);
+header('Cache-Control: no-store');
+if (!session_start()) { http_response_code(500); exit('Erro ao iniciar sessão.'); }
+if (empty($_SESSION['usuario_id'])) { header('Location: /login.html'); exit; }
+if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = $_POST['csrf'] ?? '';
+    if (!is_string($token) || !hash_equals($_SESSION['csrf'], $token)) { http_response_code(403); exit('Solicitação inválida.'); }
+    $_SESSION = [];
+    setcookie(session_name(), '', ['expires' => time()-3600, 'path' => '/', 'httponly' => true, 'secure' => false, 'samesite' => 'Lax']);
+    if (!session_destroy()) { http_response_code(500); exit('Erro ao encerrar sessão.'); }
+    header('Location: /login.html', true, 303); exit;
+}
+$nome = (string) ($_SESSION['nome'] ?? 'Usuário');
+$csrf = $_SESSION['csrf'];
+session_write_close();
+?>
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +30,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('solar-theme') === 'light' ? 'light' : 'dark'; } catch (e) { }</script>
 </head>
-
 <body>
     <aside class="sidebar" id="sidebar">
         <a class="brand" href="#overview"><img src="./logo.png" alt="" width="44" height="44">
@@ -19,10 +37,14 @@
         </a>
         <p class="nav-label">MONITORAMENTO</p>
         <nav><a class="active" href="#overview"><i class="fa-solid fa-table-columns"></i> Visão geral</a><a
-                href="#production"><i class="fa-solid fa-chart-column"></i> Produção</a><a href="#impact"><i
-                    class="fa-solid fa-leaf"></i> Sustentabilidade</a></nav>
+href="#production"><i class="fa-solid fa-chart-column"></i> Produção</a><a href="#impact"><i
+class="fa-solid fa-leaf"></i> Sustentabilidade</a></nav>
         <p class="nav-label">CONTA</p>
-        <nav><a href="./login.html"><i class="fa-solid fa-user"></i> Acessar conta</a></nav>
+        <nav><a href="#overview"><i class="fa-solid fa-user"></i> <?= htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?></a></nav>
+       <form method="post" action="./index.php">
+           <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+           <button type="submit" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);cursor:pointer"><i class="fa-solid fa-right-from-bracket"></i> Sair da conta</button>
+       </form>
         <div class="sidebar-bottom"><i class="fa-solid fa-solar-panel"></i>
             <div>Energia inteligente<small>Monitoramento solar</small></div>
         </div>
@@ -30,17 +52,16 @@
     <main class="workspace" id="overview">
         <header class="topbar">
             <div class="top-title"><button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu"
-                    aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
                 <div><span class="eyebrow">PAINEL DE CONTROLE</span>
                     <h1>Visão geral</h1>
                 </div>
             </div>
             <div class="actions"><span id="status-badge" class="status-badge" role="status"><span
-                        class="status-dot"></span> Conectando...</span><button class="theme-toggle" id="theme-toggle"
-                    aria-label="Alternar tema"><i id="theme-icon" class="fa-solid fa-sun"></i></button><button
-                    id="btn-refresh"><i id="refresh-icon"
-                        class="fa-solid fa-arrows-rotate"></i><span>Atualizar</span></button><a class="profile"
-                    href="./login.html" aria-label="Acessar conta"><i class="fa-solid fa-user"></i></a></div>
+class="status-dot"></span> Conectando...</span><button class="theme-toggle" id="theme-toggle"
+aria-label="Alternar tema"><i id="theme-icon" class="fa-solid fa-sun"></i></button><button
+id="btn-refresh"><i id="refresh-icon"
+class="fa-solid fa-arrows-rotate"></i><span>Atualizar</span></button><a class="profile" href="#sidebar" aria-label="Conta conectada" title="<?= htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?>"><i class="fa-solid fa-user"></i></a></div>
         </header>
         <section class="hero">
             <div><span class="eyebrow">ENERGIA RENOVÁVEL</span>
@@ -73,7 +94,7 @@
                 </div><span class="period" id="period">—</span>
             </div>
             <div class="chart"><svg id="energy-chart" viewBox="0 0 720 280" role="img"
-                    aria-label="Histórico mensal de energia" hidden></svg>
+aria-label="Histórico mensal de energia" hidden></svg>
                 <div class="chart-empty" id="chart-empty"><i class="fa-solid fa-chart-column"></i><strong>Histórico
                         indisponível</strong><span>Aguardando dados da API.</span></div>
             </div>
@@ -147,17 +168,59 @@
         async function carregarDadosDashboard() {
             if (loading) return; loading = true; $('btn-refresh').disabled = true; $('refresh-icon').classList.add('fa-spin');
             try {
-                const response = await fetch(API, { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (!response.ok) throw new Error('HTTP ' + response.status); const d = await response.json(); if (d.status === 'error' || !['mock', 'live'].includes(d.source)) throw new Error('Resposta inválida');
-                const unit = typeof d.unit === 'string' ? d.unit : 'kWh'; document.querySelectorAll('.energy-unit').forEach(e => e.textContent = unit);
-                $('val-hoje').textContent = number(d.daily); $('val-mes').textContent = number(d.monthly); $('val-total').textContent = number(d.total);
-                const date = typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 10) : ''; const valid = /^\d{4}-\d{2}-\d{2}$/.test(date); $('val-update').textContent = valid ? date.split('-').reverse().join('/') : '—';
-                renderChart(d.history, valid ? Number(date.slice(0, 4)) : null, unit); setStatus(d.source === 'mock' ? 'API online · Simulação' : 'API conectada', 'connected'); $('source-label').textContent = d.source === 'mock' ? 'Modo demonstração · Dados simulados' : 'Elekeeper Solar · Dados da API';
-            } catch (e) { setStatus('API indisponível', 'offline'); $('source-label').textContent = 'Sem conexão · Valores anteriores, se disponíveis'; console.error('Erro ao consultar API:', e); } finally { loading = false; $('btn-refresh').disabled = false; $('refresh-icon').classList.remove('fa-spin'); }
-        }
+    const response = await fetch(API, {
+        credentials: 'include',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(20000)
+    });
+
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+    const d = await response.json();
+
+    if (d.status === 'error' || !['mock', 'live'].includes(d.source))
+        throw new Error('Resposta inválida');
+
+    const unit = typeof d.unit === 'string' ? d.unit : 'kWh';
+
+    document.querySelectorAll('.energy-unit').forEach(e => e.textContent = unit);
+
+    $('val-hoje').textContent = number(d.daily);
+    $('val-mes').textContent = number(d.monthly);
+    $('val-total').textContent = number(d.total);
+
+    const date = typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 10) : '';
+    const valid = /^\d{4}-\d{2}-\d{2}$/.test(date);
+
+    $('val-update').textContent = valid ? date.split('-').reverse().join('/') : '—';
+
+    renderChart(d.history, valid ? Number(date.slice(0, 4)) : null, unit);
+
+    setStatus(
+        d.source === 'mock' ? 'API online · Simulação' : 'API conectada',
+        'connected'
+    );
+
+    $('source-label').textContent = d.source === 'mock'
+        ? 'Modo demonstração · Dados simulados'
+        : 'Elekeeper Solar · Dados da API';
+
+} catch (e) {
+    setStatus('API indisponível', 'offline');
+
+    $('source-label').textContent = 'Sem conexão · Valores anteriores, se disponíveis';
+
+    console.error('Erro ao consultar API:', e);
+
+} finally {
+    loading = false;
+    $('btn-refresh').disabled = false;
+    $('refresh-icon').classList.remove('fa-spin');
+}
+}
         $('btn-refresh').addEventListener('click', carregarDadosDashboard);
         const menu = $('menu-toggle'); menu.addEventListener('click', () => { const open = document.body.classList.toggle('menu-open'); menu.setAttribute('aria-expanded', String(open)); }); document.querySelectorAll('.sidebar nav a').forEach(a => a.addEventListener('click', () => { document.body.classList.remove('menu-open'); menu.setAttribute('aria-expanded', 'false'); }));
         carregarDadosDashboard(); setInterval(carregarDadosDashboard, 30000);
     </script>
 </body>
-
 </html>
