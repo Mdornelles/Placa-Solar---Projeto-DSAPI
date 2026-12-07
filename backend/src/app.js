@@ -1,6 +1,8 @@
 import express from 'express'
 import cors from 'cors'
 import energyRoutes from './routes/energy.routes.js'
+import financeRoutes from './routes/finance.routes.js'
+
 
 const app = express()
 
@@ -11,6 +13,8 @@ app.use(cors({
     ],
     credentials: true
 }))
+
+app.use('/api/finance', financeRoutes)
 
 app.use(express.json())
 
