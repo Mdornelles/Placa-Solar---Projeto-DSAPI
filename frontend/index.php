@@ -101,11 +101,47 @@ aria-label="Histórico mensal de energia" hidden></svg>
             <p class="chart-note" id="chart-note"></p>
         </section>
         <section class="impact" id="impact">
-            <article class="panel">
-                <div class="metric-head"><span>Economia estimada</span><i class="fa-solid fa-wallet"></i></div>
-                <div class="impact-value">R$ —</div>
-                <p>Necessário informar a tarifa de energia.</p>
+            
+            <article class="panel finance-carousel" id="financeCarousel">
+
+                <div class="metric-head">
+                    <span id="financeTitle">Economia diária</span>
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+
+                <div class="finance-content" id="financeContent">
+
+                    <div class="impact-value" id="financeValue">
+                        R$ —
+                    </div>
+
+                    <p id="financeDescription">
+                        Carregando dados financeiros...
+                    </p>
+
+                </div>
+
+                <div class="finance-indicators">
+
+                    <button class="finance-dot active"
+                            data-index="0"
+                            aria-label="Economia diária">
+                    </button>
+
+                    <button class="finance-dot"
+                            data-index="1"
+                            aria-label="Economia mensal">
+                    </button>
+
+                    <button class="finance-dot"
+                            data-index="2"
+                            aria-label="Economia anual">
+                    </button>
+
+                </div>
+
             </article>
+
             <article class="panel">
                 <div class="metric-head"><span>Impacto ambiental</span><i class="fa-solid fa-leaf"></i></div>
                 <div class="impact-value">— <small>kg CO₂e</small></div>
@@ -116,6 +152,7 @@ aria-label="Histórico mensal de energia" hidden></svg>
                 Monitoramento de energia</span></footer>
     </main>
     <script>
+        
         const API = 'http://localhost:3000/api/energy/summary';
         const $ = id => document.getElementById(id);
         const fmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
@@ -222,5 +259,6 @@ aria-label="Histórico mensal de energia" hidden></svg>
         const menu = $('menu-toggle'); menu.addEventListener('click', () => { const open = document.body.classList.toggle('menu-open'); menu.setAttribute('aria-expanded', String(open)); }); document.querySelectorAll('.sidebar nav a').forEach(a => a.addEventListener('click', () => { document.body.classList.remove('menu-open'); menu.setAttribute('aria-expanded', 'false'); }));
         carregarDadosDashboard(); setInterval(carregarDadosDashboard, 30000);
     </script>
+    <script src="finance.js"></script>
 </body>
 </html>

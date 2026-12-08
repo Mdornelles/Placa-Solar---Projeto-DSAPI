@@ -400,6 +400,66 @@ button:disabled {
     white-space: nowrap
 }
 
+/* Carrossel financeiro */
+
+.finance-carousel {
+    position: relative;
+}
+
+.finance-content {
+    transition: opacity 0.25s ease,
+                transform 0.25s ease;
+}
+
+.finance-content.is-changing {
+    opacity: 0;
+    transform: translateY(5px);
+}
+
+#financeValue {
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+}
+
+.finance-indicators {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.finance-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    background: #364354;
+    cursor: pointer;
+
+    transition: width 0.3s ease,
+                background 0.3s ease;
+}
+
+.finance-dot.active {
+    width: 22px;
+    background: #34d399;
+}
+
+.finance-dot:hover {
+    background: #34d399;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .finance-content,
+    .finance-dot {
+        transition: none;
+    }
+}
+
+
+
 .chart {
     height: 240px;
     position: relative;
@@ -764,3 +824,4 @@ footer strong {
     outline: none;
     filter: brightness(1.2);
 }
+
